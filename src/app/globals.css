@@ -199,6 +199,13 @@ input {
   display: grid;
   place-items: center;
 }
+.login-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
 .bag {
   position: relative;
 }
@@ -1775,6 +1782,86 @@ select {
   padding: 13px 16px;
   background: transparent;
 }
+.login-page {
+  display: grid;
+  justify-items: center;
+}
+.login-card {
+  width: min(100%, 440px);
+  padding: clamp(24px, 6vw, 46px);
+  border: 1px solid var(--border);
+  background: #fffdf7;
+}
+.login-card h1 {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 5vw, 36px);
+}
+.login-card > p {
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+.login-card > .auth-alternative {
+  margin: 22px 0 0;
+  text-align: center;
+}
+.auth-alternative a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.login-form > label,
+.login-password {
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+.login-password > label {
+  display: block;
+  margin-bottom: 10px;
+}
+.password-input {
+  position: relative;
+}
+.password-input > input {
+  width: 100%;
+  padding-inline-end: 54px;
+}
+.password-input > button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 1px;
+  width: 48px;
+}
+.login-card .login-error {
+  color: #8f3029;
+  margin-bottom: 14px;
+}
+.password-help {
+  margin-top: 6px;
+  font-size: 12px;
+}
+.login-form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.account-login-email {
+  font-size: 12px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.sign-out-form > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 0;
+  font-size: 12px;
+  color: inherit;
+}
+.account-sidebar > .sign-out-form {
+  margin-top: 20px;
+}
+.admin-sidebar > .sign-out-form {
+  padding-inline: 12px;
+}
 .notification-setting {
   display: flex;
   justify-content: space-between;
@@ -3260,6 +3347,9 @@ td small {
   display: none;
 }
 @media (max-width: 600px) {
+  .header-tools .login-link {
+    display: none;
+  }
   .nav.open .mobile-nav-extra {
     display: flex;
   }

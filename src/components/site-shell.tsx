@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter, useSelectedLayoutSegments } from "next/navigation";
 import { useState, useEffect, useContext, type ReactNode } from "react";
 import {
   BookOpen,
@@ -28,8 +28,20 @@ const nav = [
   ["นิยายออนไลน์", "/novels"],
   ["สมาชิก", "/membership"],
 ];
-export function Shell({ children }: { children: ReactNode }) {
-  const path = usePathname();
+export function Shell({
+  children,
+  copyrightYear,
+  signedIn,
+  adminHref,
+}: {
+  children: ReactNode;
+  copyrightYear: number;
+  signedIn: boolean;
+  adminHref: string | null;
+}) {
+  const path = `/${useSelectedLayoutSegments().join("/")}`;
+  const accountHref = signedIn ? "/account" : "/login";
+  const accountLabel = signedIn ? "บัญชีของฉัน" : "เข้าสู่ระบบ";
   const { state, update, toast } = useContext(Context);
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
@@ -79,11 +91,16 @@ export function Shell({ children }: { children: ReactNode }) {
                 {label}
               </Link>
             ))}
+            {adminHref && (
+              <Link href={adminHref} prefetch={false}>
+                Admin
+              </Link>
+            )}
             <Link className="mobile-nav-extra" href="/library">
               ชั้นหนังสือของฉัน
             </Link>
-            <Link className="mobile-nav-extra" href="/account">
-              บัญชีของฉัน
+            <Link className="mobile-nav-extra" href={accountHref}>
+              {accountLabel}
             </Link>
           </nav>
           <div className="header-tools">
@@ -111,8 +128,13 @@ export function Shell({ children }: { children: ReactNode }) {
               <ShoppingBag size={20} />
               {state.cart.length > 0 && <b>{state.cart.length}</b>}
             </button>
-            <Link className="avatar" href="/account" aria-label="บัญชีของฉัน">
+            <Link
+              className={signedIn ? "avatar" : "login-link"}
+              href={accountHref}
+              aria-label={accountLabel}
+            >
               <UserRound size={18} />
+              {!signedIn && <span>{accountLabel}</span>}
             </Link>
             <button
               className="mobile-toggle"
@@ -250,8 +272,9 @@ export function Shell({ children }: { children: ReactNode }) {
           <div>
             <h4>พื้นที่ของคุณ</h4>
             <Link href="/library">ชั้นหนังสือของฉัน</Link>
-            <Link href="/account">บัญชีและการตั้งค่า</Link>
-            <Link href="/admin">Admin Dashboard</Link>
+            <Link href={accountHref}>
+              {signedIn ? "บัญชีและการตั้งค่า" : accountLabel}
+            </Link>
           </div>
           <div className="footer-note">
             <span>
@@ -264,8 +287,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} FLUKEBOOK. Made for the love of
-            reading.
+            © {copyrightYear} FLUKEBOOK. Made for the love of reading.
           </span>
           <span>
             TH <span className="footer-dot">●</span> ประเทศไทย

@@ -1,9 +1,18 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { BookOpen, ChevronRight } from "lucide-react";
+import { BookOpen, ChevronRight, Clapperboard, Headphones } from "lucide-react";
 import { novels, chapters } from "@/lib/data";
+import { rainStory } from "@/lib/rain-story";
 import { PageIntro } from "@/components/page-intro";
+import "../story/story-player.css";
+
+const rainModes = [
+  { id: "read", label: "อ่าน", icon: BookOpen },
+  { id: "cinema", label: "ดู", icon: Clapperboard },
+  { id: "audio", label: "ฟัง", icon: Headphones },
+] as const;
 
 export function Novels({ id }: { id?: string }) {
   const [filter, setFilter] = useState("ทั้งหมด");
@@ -16,7 +25,55 @@ export function Novels({ id }: { id?: string }) {
         title={novel?.title || "นิยายออนไลน์"}
         description="เรื่องราวที่ทำให้คุณอยากอ่านต่อ อีกสักตอน"
       />
-      {detail ? (
+      {novel?.id === "rain" ? (
+        <>
+          <div className="story-promo">
+            <div className="story-promo-copy">
+              <span className="eyebrow">{novel.tag}</span>
+              <h2>จดหมายฉบับหนึ่งในคืนฝนตก</h2>
+              <p>{rainStory.synopsis}</p>
+              <p>
+                โดย {rainStory.author} · เรื่องสั้น {rainStory.scenes.length}{" "}
+                ฉาก
+              </p>
+              <div className="story-promo-modes" aria-label="เลือกโหมด">
+                {rainModes.map(({ id, label, icon: Icon }) => (
+                  <Link
+                    className={id === "read" ? "button" : "button outline"}
+                    href={`${rainStory.href}?mode=${id}`}
+                    key={id}
+                  >
+                    <Icon size={17} /> {label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div className="story-promo-art">
+              <Image
+                src={rainStory.scenes[0].image}
+                alt={rainStory.scenes[0].alt}
+                fill
+                sizes="(max-width: 720px) 100vw, 640px"
+                priority
+              />
+            </div>
+          </div>
+          <h2>ฉากในเรื่อง</h2>
+          {rainStory.scenes.map((scene, index) => (
+            <Link
+              className="chapter-row"
+              key={scene.id}
+              href={`${rainStory.href}?scene=${scene.id}`}
+            >
+              <span>
+                <small>ฉากที่ {String(index + 1).padStart(2, "0")}</small>{" "}
+                {scene.title}
+              </span>
+              <ChevronRight size={16} />
+            </Link>
+          ))}
+        </>
+      ) : detail ? (
         <>
           <div className="novel-detail-banner">
             <div>
@@ -86,7 +143,10 @@ export function Novels({ id }: { id?: string }) {
                     <p>{n.desc}</p>
                     <div>
                       {n.author}
-                      <span>★ 4.{9 - i} · 12 ตอน</span>
+                      <span>
+                        ★ 4.{9 - i} ·{" "}
+                        {n.id === "rain" ? "อ่าน · ดู · ฟัง" : "12 ตอน"}
+                      </span>
                     </div>
                   </div>
                 </Link>

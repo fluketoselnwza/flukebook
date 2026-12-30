@@ -7,21 +7,30 @@ import {
   CreditCard,
   LayoutDashboard,
   Check,
+  LogOut,
 } from "lucide-react";
 import { Context } from "@/components/app-provider";
 import { PageIntro } from "@/components/page-intro";
+import { signOut } from "@/features/auth/actions";
 
-export function Account() {
+export function Account({
+  userId,
+  loginEmail,
+  adminHref,
+}: {
+  userId: string;
+  loginEmail: string;
+  adminHref: string | null;
+}) {
   const { state, update, toast } = useContext(Context);
   const [name, setName] = useState(state.name);
   const [email, setEmail] = useState("");
   const notify = state.notifications;
+  const contactStorageKey = `flukebook-email:${userId}`;
   useEffect(() => setName(state.name), [state.name]);
   useEffect(() => {
-    setEmail(
-      localStorage.getItem("flukebook-email") || "reader@flukebook.demo",
-    );
-  }, []);
+    setEmail(localStorage.getItem(contactStorageKey) || loginEmail);
+  }, [contactStorageKey, loginEmail]);
   return (
     <div className="container page">
       <PageIntro
@@ -35,6 +44,7 @@ export function Account() {
             <UserRound size={40} />
           </div>
           <h2>{state.name}</h2>
+          <p className="account-login-email muted">{loginEmail}</p>
           <span className="membership-badge">{state.member} Member</span>
           <Link href="/library">
             <Library size={18} />
@@ -44,22 +54,28 @@ export function Account() {
             <CreditCard size={18} />
             จัดการสมาชิก
           </Link>
-          <Link href="/admin">
-            <LayoutDashboard size={18} />
-            Admin Demo
-          </Link>
+          {adminHref && (
+            <Link href={adminHref} prefetch={false}>
+              <LayoutDashboard size={18} /> Admin
+            </Link>
+          )}
+          <form action={signOut} className="sign-out-form">
+            <button type="submit">
+              <LogOut size={18} /> ออกจากระบบ
+            </button>
+          </form>
         </aside>
         <form
           className="account-form"
           onSubmit={(e) => {
             e.preventDefault();
             update({ name });
-            localStorage.setItem("flukebook-email", email);
+            localStorage.setItem(contactStorageKey, email);
             toast("บันทึกข้อมูลบัญชีในอุปกรณ์นี้แล้ว");
           }}
         >
           <h2>ข้อมูลส่วนตัว</h2>
-          <p className="muted">บัญชีตัวอย่างสำหรับทดลองใช้งาน</p>
+          <p className="muted">การตั้งค่าการอ่านจะบันทึกในอุปกรณ์นี้</p>
           <label>
             ชื่อที่แสดง
             <input
@@ -71,7 +87,7 @@ export function Account() {
             />
           </label>
           <label>
-            อีเมล
+            อีเมลติดต่อ
             <input
               type="email"
               required

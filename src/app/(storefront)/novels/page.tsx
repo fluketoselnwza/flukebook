@@ -1,4 +1,4 @@
-import { Novels } from "@/components/platform";
+import { Novels } from "@/features/novels/novels-page";
 export default function Page() {
   return <Novels />;
 }

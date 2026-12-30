@@ -1,4 +1,4 @@
-import { Novels } from "@/components/platform";
+import { Novels } from "@/features/novels/novels-page";
 import { novels } from "@/lib/data";
 export function generateStaticParams() {
   return novels.map((n) => ({ id: n.id }));

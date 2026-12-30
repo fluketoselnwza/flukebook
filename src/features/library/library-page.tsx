@@ -1,17 +1,21 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Context } from "@/components/app-provider";
 import { books } from "@/lib/data";
 import { BookCard } from "@/components/book-card";
 import { PageIntro } from "@/components/page-intro";
 import { Empty } from "@/components/empty-state";
+import type { importedEbook } from "@/lib/imported-ebook";
+import "../reader/pdf-reader.css";
 
-export function MyLibrary() {
+export function MyLibrary({ ebook }: { ebook: typeof importedEbook | null }) {
   const { state } = useContext(Context);
   const [tab, setTab] = useState("owned");
   const ids = tab === "saved" ? state.saved : state.owned;
+  const imported = tab === "owned" ? ebook : null;
   return (
     <div className="container page">
       <PageIntro
@@ -24,7 +28,7 @@ export function MyLibrary() {
           className={tab === "owned" ? "active" : ""}
           onClick={() => setTab("owned")}
         >
-          หนังสือของฉัน ({state.owned.length})
+          หนังสือของฉัน ({state.owned.length + (ebook ? 1 : 0)})
         </button>
         <button
           className={tab === "saved" ? "active" : ""}
@@ -33,8 +37,9 @@ export function MyLibrary() {
           รายการโปรด ({state.saved.length})
         </button>
       </div>
-      {ids.length ? (
+      {ids.length || imported ? (
         <div className="library-grid">
+          {imported && <ImportedEbookCard ebook={imported} />}
           {books
             .filter((b) => ids.includes(b.id))
             .map((b) => (
@@ -66,5 +71,36 @@ export function MyLibrary() {
         />
       )}
     </div>
+  );
+}
+
+function ImportedEbookCard({ ebook }: { ebook: typeof importedEbook }) {
+  const [page, setPage] = useState(1);
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem(ebook.progressKey));
+      if (Number.isInteger(saved) && saved > 0 && saved <= ebook.pages)
+        setPage(saved);
+    } catch {}
+  }, [ebook.pages, ebook.progressKey]);
+
+  return (
+    <article className="library-card imported-ebook">
+      <Link className="imported-ebook-cover" href={ebook.readerHref}>
+        <Image
+          src={ebook.coverHref}
+          alt={`ปก ${ebook.title}`}
+          width={440}
+          height={702}
+        />
+      </Link>
+      <p className="muted small">PDF · {ebook.pages} หน้า</p>
+      <Link href={ebook.readerHref}>
+        <h3>{ebook.title}</h3>
+      </Link>
+      <Link className="text-link" href={ebook.readerHref}>
+        {page > 1 ? `อ่านต่อหน้า ${page}` : "เปิดอ่าน"} <ArrowRight size={15} />
+      </Link>
+    </article>
   );
 }

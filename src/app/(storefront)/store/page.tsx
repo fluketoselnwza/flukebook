@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Store } from "@/features/books/store-page";
-import Loading from "@/app/loading";
+import Loading from "../loading";
 export default function Page() {
   return (
     <Suspense fallback={<Loading />}>

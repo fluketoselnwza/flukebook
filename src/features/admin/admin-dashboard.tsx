@@ -9,11 +9,13 @@ import {
   CreditCard,
   TrendingUp,
   Search,
+  LogOut,
 } from "lucide-react";
 import { Context } from "@/components/app-provider";
 import { books, categories, type Book } from "@/lib/data";
 import { useDialog } from "@/hooks/use-dialog";
 import { Empty } from "@/components/empty-state";
+import { signOut } from "@/features/auth/actions";
 
 export function Admin() {
   const { toast } = useContext(Context);
@@ -77,6 +79,11 @@ export function Admin() {
         <Link href="/">
           <ArrowUpRight size={18} /> กลับหน้าเว็บไซต์
         </Link>
+        <form action={signOut} className="sign-out-form">
+          <button type="submit">
+            <LogOut size={18} /> ออกจากระบบ
+          </button>
+        </form>
         <p>
           DEMO WORKSPACE
           <br />
